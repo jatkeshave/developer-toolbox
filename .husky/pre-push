@@ -4,4 +4,4 @@ if ! command -v pnpm >/dev/null 2>&1; then
   [ -d "$HOME/.local/share/pnpm" ] && export PATH="$HOME/.local/share/pnpm:$PATH"
 fi
 
-pnpm run typecheck && pnpm run test:run
+pnpm run shadcn:verify && pnpm run typecheck && pnpm run test:run
