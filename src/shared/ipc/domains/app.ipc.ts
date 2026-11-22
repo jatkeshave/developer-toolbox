@@ -1,4 +1,4 @@
-export const IPC_CHANNELS = {
+export const APP_CHANNELS = {
   APP_PING: 'app:ping',
   APP_GET_VERSIONS: 'app:get-versions',
   APP_STATUS_CHANGED: 'app:status-changed'
@@ -15,21 +15,17 @@ export interface AppStatusPayload {
   message?: string
 }
 
-export interface IpcInvokeMap {
-  [IPC_CHANNELS.APP_GET_VERSIONS]: {
+export interface AppInvokeMap {
+  [APP_CHANNELS.APP_GET_VERSIONS]: {
     args: []
     return: AppVersions
   }
 }
 
-export interface IpcSendMap {
-  [IPC_CHANNELS.APP_PING]: {
-    args: []
-  }
+export interface AppSendMap {
+  [APP_CHANNELS.APP_PING]: []
 }
 
-export interface IpcEventMap {
-  [IPC_CHANNELS.APP_STATUS_CHANGED]: {
-    args: [payload: AppStatusPayload]
-  }
+export interface AppEventMap {
+  [APP_CHANNELS.APP_STATUS_CHANGED]: AppStatusPayload
 }

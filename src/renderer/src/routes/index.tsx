@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Home } from 'lucide-react'
-import { IPC_CHANNELS, type AppVersions } from '@shared/ipc'
+import type { AppVersions } from '@shared/ipc/domains/app.ipc'
+import { appClient } from '@renderer/features/app/app.api'
 
 export const Route = createFileRoute('/')({
   staticData: {
@@ -21,8 +22,8 @@ function HomeRoute(): React.JSX.Element {
 
   useEffect(() => {
     let active = true
-    window.api
-      .invoke(IPC_CHANNELS.APP_GET_VERSIONS)
+    appClient
+      .getVersions()
       .then((result) => {
         if (active) setVersions(result)
       })
@@ -35,7 +36,7 @@ function HomeRoute(): React.JSX.Element {
   }, [])
 
   const handlePing = (): void => {
-    window.api.send(IPC_CHANNELS.APP_PING)
+    appClient.ping()
     setPingSent(true)
   }
 
