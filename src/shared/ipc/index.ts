@@ -1,2 +1,42 @@
-export * from './channels'
-export * from './types'
+import {
+  APP_CHANNELS,
+  type AppEventMap,
+  type AppInvokeMap,
+  type AppSendMap
+} from './domains/app.ipc'
+
+export * from './domains/app.ipc'
+
+export const IPC_CHANNELS = {
+  ...APP_CHANNELS
+} as const
+
+export const IPC_DOMAINS = {
+  app: APP_CHANNELS
+} as const
+
+export type IpcInvokeMap = AppInvokeMap
+export type IpcSendMap = AppSendMap
+export type IpcEventMap = AppEventMap
+
+export type IpcInvokeChannel = keyof IpcInvokeMap
+export type IpcInvokeArgs<C extends IpcInvokeChannel> = IpcInvokeMap[C]['args']
+export type IpcInvokeReturn<C extends IpcInvokeChannel> = IpcInvokeMap[C]['return']
+
+export type IpcSendChannel = keyof IpcSendMap
+export type IpcSendArgs<C extends IpcSendChannel> = IpcSendMap[C]
+
+export type IpcEventChannel = keyof IpcEventMap
+export type IpcEventPayload<C extends IpcEventChannel> = IpcEventMap[C]
+
+export interface PreloadApi {
+  invoke<K extends IpcInvokeChannel>(
+    channel: K,
+    ...args: IpcInvokeArgs<K>
+  ): Promise<IpcInvokeReturn<K>>
+  send<K extends IpcSendChannel>(channel: K, ...args: IpcSendArgs<K>): void
+  on<K extends IpcEventChannel>(
+    channel: K,
+    listener: (payload: IpcEventPayload<K>) => void
+  ): () => void
+}
