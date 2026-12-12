@@ -12,6 +12,21 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    passWithNoTests: true
+    passWithNoTests: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov', 'json-summary', 'json'],
+      reportOnFailure: true,
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/renderer/src/shadcn/**',
+        'src/renderer/src/routeTree.gen.ts',
+        'src/renderer/src/routes/ui-kit.tsx',
+        'src/main/index.ts',
+        '**/*.d.ts',
+        '**/*.test.{ts,tsx}',
+        'src/renderer/src/test/**'
+      ]
+    }
   }
 })
