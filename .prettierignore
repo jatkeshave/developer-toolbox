@@ -6,3 +6,10 @@ tsconfig.json
 tsconfig.*.json
 src/renderer/src/shadcn
 src/renderer/src/routeTree.gen.ts
+.stitch
+.agents
+coverage
+test-results
+playwright-report
+CHANGELOG.md
+THIRD_PARTY_NOTICES.md

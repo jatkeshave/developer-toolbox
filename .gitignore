@@ -4,3 +4,12 @@ out
 .DS_Store
 .eslintcache
 *.log*
+tmp/
+*.tsbuildinfo
+.stitch/
+.stitch.json
+.agents/
+DESIGN.md
+coverage/
+test-results/
+playwright-report/
