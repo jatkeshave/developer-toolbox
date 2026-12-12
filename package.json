@@ -2,6 +2,7 @@
   "name": "developer-toolbox",
   "version": "1.0.0",
   "description": "An Electron application with React and TypeScript",
+  "license": "Apache-2.0",
   "main": "./out/main/index.js",
   "author": "example.com",
   "homepage": "https://electron-vite.org",
