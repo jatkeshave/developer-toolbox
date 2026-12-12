@@ -46,7 +46,31 @@ export default defineConfig({
         '**/*.d.ts',
         '**/*.test.{ts,tsx}',
         'src/renderer/src/test/**'
-      ]
+      ],
+      thresholds: {
+        lines: 60,
+        statements: 60,
+        functions: 59,
+        branches: 50,
+        'src/renderer/src/features/**/*.ts': {
+          lines: 80,
+          statements: 80,
+          functions: 80,
+          branches: 70
+        },
+        'src/main/**': {
+          lines: 80,
+          statements: 80,
+          functions: 71,
+          branches: 70
+        },
+        'src/shared/**': {
+          lines: 80,
+          statements: 80,
+          functions: 80,
+          branches: 70
+        }
+      }
     }
   }
 })
