@@ -12,6 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as UiKitRouteImport } from './routes/ui-kit'
+import { Route as ToolsBase64EncoderRouteImport } from './routes/tools/base64-encoder'
+import { Route as ToolsCodecRouteImport } from './routes/tools/codec'
+import { Route as ToolsColorConverterRouteImport } from './routes/tools/color-converter'
+import { Route as ToolsHashGeneratorRouteImport } from './routes/tools/hash-generator'
+import { Route as ToolsJsonFormatterRouteImport } from './routes/tools/json-formatter'
+import { Route as ToolsJwtDecoderRouteImport } from './routes/tools/jwt-decoder'
+import { Route as ToolsRegexTesterRouteImport } from './routes/tools/regex-tester'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +36,134 @@ const ToolsRoute = ToolsRouteImport.update({
   path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UiKitRoute = UiKitRouteImport.update({
+  id: '/ui-kit',
+  path: '/ui-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsBase64EncoderRoute = ToolsBase64EncoderRouteImport.update({
+  id: '/base64-encoder',
+  path: '/base64-encoder',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsCodecRoute = ToolsCodecRouteImport.update({
+  id: '/codec',
+  path: '/codec',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsColorConverterRoute = ToolsColorConverterRouteImport.update({
+  id: '/color-converter',
+  path: '/color-converter',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsHashGeneratorRoute = ToolsHashGeneratorRouteImport.update({
+  id: '/hash-generator',
+  path: '/hash-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsJsonFormatterRoute = ToolsJsonFormatterRouteImport.update({
+  id: '/json-formatter',
+  path: '/json-formatter',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsJwtDecoderRoute = ToolsJwtDecoderRouteImport.update({
+  id: '/jwt-decoder',
+  path: '/jwt-decoder',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsRegexTesterRoute = ToolsRegexTesterRouteImport.update({
+  id: '/regex-tester',
+  path: '/regex-tester',
+  getParentRoute: () => ToolsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/tools': typeof ToolsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/ui-kit': typeof UiKitRoute
+  '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
+  '/tools/codec': typeof ToolsCodecRoute
+  '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/hash-generator': typeof ToolsHashGeneratorRoute
+  '/tools/json-formatter': typeof ToolsJsonFormatterRoute
+  '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/tools': typeof ToolsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/ui-kit': typeof UiKitRoute
+  '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
+  '/tools/codec': typeof ToolsCodecRoute
+  '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/hash-generator': typeof ToolsHashGeneratorRoute
+  '/tools/json-formatter': typeof ToolsJsonFormatterRoute
+  '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/tools': typeof ToolsRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/ui-kit': typeof UiKitRoute
+  '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
+  '/tools/codec': typeof ToolsCodecRoute
+  '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/hash-generator': typeof ToolsHashGeneratorRoute
+  '/tools/json-formatter': typeof ToolsJsonFormatterRoute
+  '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/settings' | '/tools'
+  fullPaths:
+    | '/'
+    | '/settings'
+    | '/tools'
+    | '/ui-kit'
+    | '/tools/base64-encoder'
+    | '/tools/codec'
+    | '/tools/color-converter'
+    | '/tools/hash-generator'
+    | '/tools/json-formatter'
+    | '/tools/jwt-decoder'
+    | '/tools/regex-tester'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/settings' | '/tools'
-  id: '__root__' | '/' | '/settings' | '/tools'
+  to:
+    | '/'
+    | '/settings'
+    | '/tools'
+    | '/ui-kit'
+    | '/tools/base64-encoder'
+    | '/tools/codec'
+    | '/tools/color-converter'
+    | '/tools/hash-generator'
+    | '/tools/json-formatter'
+    | '/tools/jwt-decoder'
+    | '/tools/regex-tester'
+  id:
+    | '__root__'
+    | '/'
+    | '/settings'
+    | '/tools'
+    | '/ui-kit'
+    | '/tools/base64-encoder'
+    | '/tools/codec'
+    | '/tools/color-converter'
+    | '/tools/hash-generator'
+    | '/tools/json-formatter'
+    | '/tools/jwt-decoder'
+    | '/tools/regex-tester'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SettingsRoute: typeof SettingsRoute
-  ToolsRoute: typeof ToolsRoute
+  ToolsRoute: typeof ToolsRouteWithChildren
+  UiKitRoute: typeof UiKitRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,13 +189,92 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ui-kit': {
+      id: '/ui-kit'
+      path: '/ui-kit'
+      fullPath: '/ui-kit'
+      preLoaderRoute: typeof UiKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/base64-encoder': {
+      id: '/tools/base64-encoder'
+      path: '/base64-encoder'
+      fullPath: '/tools/base64-encoder'
+      preLoaderRoute: typeof ToolsBase64EncoderRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/codec': {
+      id: '/tools/codec'
+      path: '/codec'
+      fullPath: '/tools/codec'
+      preLoaderRoute: typeof ToolsCodecRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/color-converter': {
+      id: '/tools/color-converter'
+      path: '/color-converter'
+      fullPath: '/tools/color-converter'
+      preLoaderRoute: typeof ToolsColorConverterRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/hash-generator': {
+      id: '/tools/hash-generator'
+      path: '/hash-generator'
+      fullPath: '/tools/hash-generator'
+      preLoaderRoute: typeof ToolsHashGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/json-formatter': {
+      id: '/tools/json-formatter'
+      path: '/json-formatter'
+      fullPath: '/tools/json-formatter'
+      preLoaderRoute: typeof ToolsJsonFormatterRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/jwt-decoder': {
+      id: '/tools/jwt-decoder'
+      path: '/jwt-decoder'
+      fullPath: '/tools/jwt-decoder'
+      preLoaderRoute: typeof ToolsJwtDecoderRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/regex-tester': {
+      id: '/tools/regex-tester'
+      path: '/regex-tester'
+      fullPath: '/tools/regex-tester'
+      preLoaderRoute: typeof ToolsRegexTesterRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
+
+interface ToolsRouteChildren {
+  ToolsBase64EncoderRoute: typeof ToolsBase64EncoderRoute
+  ToolsCodecRoute: typeof ToolsCodecRoute
+  ToolsColorConverterRoute: typeof ToolsColorConverterRoute
+  ToolsHashGeneratorRoute: typeof ToolsHashGeneratorRoute
+  ToolsJsonFormatterRoute: typeof ToolsJsonFormatterRoute
+  ToolsJwtDecoderRoute: typeof ToolsJwtDecoderRoute
+  ToolsRegexTesterRoute: typeof ToolsRegexTesterRoute
+}
+
+const ToolsRouteChildren: ToolsRouteChildren = {
+  ToolsBase64EncoderRoute: ToolsBase64EncoderRoute,
+  ToolsCodecRoute: ToolsCodecRoute,
+  ToolsColorConverterRoute: ToolsColorConverterRoute,
+  ToolsHashGeneratorRoute: ToolsHashGeneratorRoute,
+  ToolsJsonFormatterRoute: ToolsJsonFormatterRoute,
+  ToolsJwtDecoderRoute: ToolsJwtDecoderRoute,
+  ToolsRegexTesterRoute: ToolsRegexTesterRoute,
+}
+
+const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRoute: SettingsRoute,
-  ToolsRoute: ToolsRoute,
+  ToolsRoute: ToolsRouteWithChildren,
+  UiKitRoute: UiKitRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
