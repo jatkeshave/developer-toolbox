@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'fix'
+      prefix-development: 'build'
+      include: 'scope'
+    groups:
+      electron:
+        patterns:
+          - 'electron'
+          - 'electron-*'
+          - '@electron-toolkit/*'
+      tanstack:
+        patterns:
+          - '@tanstack/*'
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react*'
+          - '@vitejs/plugin-react'
+      lint:
+        patterns:
+          - 'eslint*'
+          - '@eslint*'
+          - 'prettier'
+          - '@commitlint/*'
+          - 'husky'
+          - 'lint-staged'
+      test:
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - '@playwright/*'
+          - '@testing-library/*'
+          - 'happy-dom'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    commit-message:
+      prefix: 'ci'
