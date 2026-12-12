@@ -1,11 +1,20 @@
 {
   "name": "developer-toolbox",
-  "version": "1.0.0",
-  "description": "An Electron application with React and TypeScript",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Desktop toolbox of developer utilities (codec, color, hash, regex, ...)",
   "license": "Apache-2.0",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Keshav Jat <jatkeshave@gmail.com>",
+  "homepage": "https://github.com/jatkeshave/developer-toolbox",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jatkeshave/developer-toolbox.git"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "prepare": "husky",
     "format": "prettier --write .",
