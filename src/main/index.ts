@@ -4,6 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerAllIpc } from './ipc'
 import { DEFAULT_REMOTE_DEBUGGING_PORT } from '@shared/config/dev-debug'
+import { initAutoUpdates } from './domains/updater/updater.service'
 
 if (
   is.dev &&
@@ -69,6 +70,7 @@ app.whenReady().then(() => {
   })
 
   createWindow()
+  initAutoUpdates()
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
