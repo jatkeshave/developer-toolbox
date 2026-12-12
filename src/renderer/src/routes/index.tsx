@@ -1,8 +1,81 @@
-import { useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { Home } from 'lucide-react'
-import type { AppVersions } from '@shared/ipc/domains/app.ipc'
-import { appClient } from '@renderer/features/app/app.api'
+import toolJsonFormatterImg from '@renderer/assets/images/tool_json_formatter.jpg'
+import toolBase64EncoderImg from '@renderer/assets/images/tool_base64_encoder.jpg'
+import toolRegexTesterImg from '@renderer/assets/images/tool_regex_tester.jpg'
+import toolJwtDecoderImg from '@renderer/assets/images/tool_jwt_decoder.jpg'
+import toolHashGeneratorImg from '@renderer/assets/images/tool_hash_generator.jpg'
+import toolColorConverterImg from '@renderer/assets/images/tool_color_converter.jpg'
+import toolTextCodecImg from '@renderer/assets/images/tool_text_codec.jpg'
+
+interface ToolCatalogItem {
+  to:
+    | '/tools/json-formatter'
+    | '/tools/base64-encoder'
+    | '/tools/regex-tester'
+    | '/tools/jwt-decoder'
+    | '/tools/hash-generator'
+    | '/tools/color-converter'
+    | '/tools/codec'
+  title: string
+  description: string
+  image: string
+  alt: string
+}
+
+const TOOL_CATALOG: readonly ToolCatalogItem[] = [
+  {
+    to: '/tools/json-formatter',
+    title: 'JSON Formatter',
+    description: 'Format, validate, and minify JSON payloads with instant syntax checking.',
+    image: toolJsonFormatterImg,
+    alt: 'JSON Formatter illustration'
+  },
+  {
+    to: '/tools/base64-encoder',
+    title: 'Base64 Encoder',
+    description: 'Encode and decode plain text or binary snippets into Base64 strings.',
+    image: toolBase64EncoderImg,
+    alt: 'Base64 Encoder illustration'
+  },
+  {
+    to: '/tools/regex-tester',
+    title: 'Regex Debugger',
+    description: 'Inspect matches, step through backtracking, and visualize railroad diagrams.',
+    image: toolRegexTesterImg,
+    alt: 'Regex Debugger illustration'
+  },
+  {
+    to: '/tools/jwt-decoder',
+    title: 'JWT Decoder',
+    description: 'Inspect JSON Web Token headers, claims, and expiration timestamps offline.',
+    image: toolJwtDecoderImg,
+    alt: 'JWT Decoder illustration'
+  },
+  {
+    to: '/tools/hash-generator',
+    title: 'Hash Generator',
+    description: 'Compute cryptographic hashes, checksums, XOFs, and KDFs across 54 algorithms.',
+    image: toolHashGeneratorImg,
+    alt: 'Hash Generator illustration'
+  },
+  {
+    to: '/tools/color-converter',
+    title: 'Color Converter',
+    description:
+      'Convert any CSS, design, print, or mobile color notation with live channel sliders and WCAG contrast checks.',
+    image: toolColorConverterImg,
+    alt: 'Color Converter illustration'
+  },
+  {
+    to: '/tools/codec',
+    title: 'Text Codec',
+    description:
+      'Convert text bidirectionally across 29 encoding, cipher, base, and Unicode methods.',
+    image: toolTextCodecImg,
+    alt: 'Text Codec illustration'
+  }
+]
 
 export const Route = createFileRoute('/')({
   staticData: {
@@ -10,69 +83,43 @@ export const Route = createFileRoute('/')({
       label: 'Home',
       icon: Home,
       order: 1,
-      description: 'Overview and typed IPC demo'
+      description: 'Overview and all tools'
     }
   },
   component: HomeRoute
 })
 
 function HomeRoute(): React.JSX.Element {
-  const [versions, setVersions] = useState<AppVersions | null>(null)
-  const [pingSent, setPingSent] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    appClient
-      .getVersions()
-      .then((result) => {
-        if (active) setVersions(result)
-      })
-      .catch((error) => {
-        console.error('Failed to fetch runtime versions via IPC:', error)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const handlePing = (): void => {
-    appClient.ping()
-    setPingSent(true)
-  }
-
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Home</h2>
-        <p className="text-sm text-muted-foreground">
-          Typed IPC bridge powered by @shared/ipc and file-based TanStack Router.
-        </p>
+    <section className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight">Home</h2>
+          <p className="text-sm text-muted-foreground">
+            All local developer utilities in one workspace.
+          </p>
+        </div>
+        <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground">
+          7 Tools Ready
+        </span>
       </div>
 
-      <div className="rounded-lg border bg-card p-4 text-card-foreground">
-        <h3 className="mb-2 text-sm font-medium">Runtime Versions (via IPC Invoke)</h3>
-        {versions ? (
-          <ul className="space-y-1 text-sm text-muted-foreground">
-            <li>Electron: v{versions.electron}</li>
-            <li>Chromium: v{versions.chrome}</li>
-            <li>Node: v{versions.node}</li>
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">Loading runtime versions...</p>
-        )}
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={handlePing}
-          className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Send Typed IPC Ping
-        </button>
-        {pingSent ? (
-          <span className="text-xs text-muted-foreground">Ping sent to main process</span>
-        ) : null}
+      <div className="tools-grid">
+        {TOOL_CATALOG.map((tool) => (
+          <Link key={tool.to} to={tool.to} className="tool-card">
+            <div className="tool-card-media">
+              <img src={tool.image} alt={tool.alt} className="tool-card-img" />
+            </div>
+            <div className="p-4">
+              <h3 className="text-sm font-semibold tracking-tight text-card-foreground">
+                {tool.title}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {tool.description}
+              </p>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
   )
