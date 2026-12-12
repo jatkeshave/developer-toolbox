@@ -1,4 +1,5 @@
 import type { AppVersions } from '@shared/ipc/domains/app.ipc'
+import { app } from 'electron'
 
 export class AppService {
   getVersions(): AppVersions {
@@ -11,5 +12,9 @@ export class AppService {
 
   ping(): void {
     console.log('pong')
+  }
+
+  exit(): void {
+    app.exit(0)
   }
 }

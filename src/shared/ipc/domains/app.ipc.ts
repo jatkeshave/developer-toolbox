@@ -1,7 +1,8 @@
 export const APP_CHANNELS = {
   APP_PING: 'app:ping',
   APP_GET_VERSIONS: 'app:get-versions',
-  APP_STATUS_CHANGED: 'app:status-changed'
+  APP_STATUS_CHANGED: 'app:status-changed',
+  APP_EXIT: 'app:exit'
 } as const
 
 export interface AppVersions {
@@ -24,6 +25,7 @@ export interface AppInvokeMap {
 
 export interface AppSendMap {
   [APP_CHANNELS.APP_PING]: []
+  [APP_CHANNELS.APP_EXIT]: []
 }
 
 export interface AppEventMap {
