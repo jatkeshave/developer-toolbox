@@ -3,6 +3,18 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerAllIpc } from './ipc'
+import { DEFAULT_REMOTE_DEBUGGING_PORT } from '@shared/config/dev-debug'
+
+if (
+  is.dev &&
+  process.env['ELECTRON_RENDERER_URL'] &&
+  !app.commandLine.hasSwitch('remote-debugging-port')
+) {
+  app.commandLine.appendSwitch(
+    'remote-debugging-port',
+    process.env['REMOTE_DEBUGGING_PORT'] || DEFAULT_REMOTE_DEBUGGING_PORT
+  )
+}
 
 function createWindow(): void {
   // Create the browser window.
