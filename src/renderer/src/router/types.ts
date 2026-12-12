@@ -7,6 +7,7 @@ export interface RouteNavMeta {
   disabled?: boolean
   badge?: string | number
   description?: string
+  category?: 'data' | 'security' | 'design'
   order?: number
 }
 
