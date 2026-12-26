@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { IPC_CHANNELS, type PreloadApi } from '@shared/ipc'
+import { IPC_CHANNELS, PASSWORD_CHANNELS, type PreloadApi } from '@shared/ipc'
 
 const { mockExposeInMainWorld, mockInvoke, mockSend, mockOn, mockRemoveListener, mockElectronAPI } =
   vi.hoisted(() => ({
@@ -104,5 +104,21 @@ describe('preload index', () => {
     expect(() =>
       api.on('evil:event' as unknown as typeof IPC_CHANNELS.APP_STATUS_CHANGED, listener)
     ).toThrow('Disallowed IPC channel: evil:event')
+  })
+
+  it('allowlists all PASSWORD_CHANNELS and forwards PASSWORD_CHECK_BREACH', async () => {
+    const breachResult = { ok: true as const, prefix: '5BAA6', entries: { AAAA: 1 } }
+    mockInvoke.mockResolvedValue(breachResult)
+
+    const result = await api.invoke(PASSWORD_CHANNELS.PASSWORD_CHECK_BREACH, '5BAA6')
+    expect(mockInvoke).toHaveBeenCalledWith(PASSWORD_CHANNELS.PASSWORD_CHECK_BREACH, '5BAA6')
+    expect(result).toEqual(breachResult)
+
+    for (const channel of Object.values(PASSWORD_CHANNELS)) {
+      expect(Object.values(IPC_CHANNELS)).toContain(channel)
+      expect(() =>
+        api.invoke(channel as typeof PASSWORD_CHANNELS.PASSWORD_VAULT_STATUS)
+      ).not.toThrow()
+    }
   })
 })

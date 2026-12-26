@@ -4,18 +4,22 @@ import {
   type AppInvokeMap,
   type AppSendMap
 } from './domains/app.ipc'
+import { PASSWORD_CHANNELS, type PasswordInvokeMap } from './domains/password.ipc'
 
 export * from './domains/app.ipc'
+export * from './domains/password.ipc'
 
 export const IPC_CHANNELS = {
-  ...APP_CHANNELS
+  ...APP_CHANNELS,
+  ...PASSWORD_CHANNELS
 } as const
 
 export const IPC_DOMAINS = {
-  app: APP_CHANNELS
+  app: APP_CHANNELS,
+  password: PASSWORD_CHANNELS
 } as const
 
-export type IpcInvokeMap = AppInvokeMap
+export type IpcInvokeMap = AppInvokeMap & PasswordInvokeMap
 export type IpcSendMap = AppSendMap
 export type IpcEventMap = AppEventMap
 

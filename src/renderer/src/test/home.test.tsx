@@ -14,12 +14,13 @@ describe('Home screen', () => {
     expect(
       within(main).getByText('All local developer utilities in one workspace.')
     ).toBeInTheDocument()
-    expect(within(main).getByText('8 Tools Ready')).toBeInTheDocument()
+    expect(within(main).getByText('9 Tools Ready')).toBeInTheDocument()
 
     expect(within(main).getByRole('heading', { name: 'JSON Formatter' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Base64 Encoder' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Regex Debugger' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'JWT Decoder' })).toBeInTheDocument()
+    expect(within(main).getByRole('heading', { name: 'Password Generator' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Hash Generator' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Color Converter' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Date & Time' })).toBeInTheDocument()

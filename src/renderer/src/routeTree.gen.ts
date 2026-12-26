@@ -20,6 +20,7 @@ import { Route as ToolsDateTimeRouteImport } from './routes/tools/date-time'
 import { Route as ToolsHashGeneratorRouteImport } from './routes/tools/hash-generator'
 import { Route as ToolsJsonFormatterRouteImport } from './routes/tools/json-formatter'
 import { Route as ToolsJwtDecoderRouteImport } from './routes/tools/jwt-decoder'
+import { Route as ToolsPasswordGeneratorRouteImport } from './routes/tools/password-generator'
 import { Route as ToolsRegexTesterRouteImport } from './routes/tools/regex-tester'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,6 +78,11 @@ const ToolsJwtDecoderRoute = ToolsJwtDecoderRouteImport.update({
   path: '/jwt-decoder',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsPasswordGeneratorRoute = ToolsPasswordGeneratorRouteImport.update({
+  id: '/password-generator',
+  path: '/password-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsRegexTesterRoute = ToolsRegexTesterRouteImport.update({
   id: '/regex-tester',
   path: '/regex-tester',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
   '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
   '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRoutesById {
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
+  '/tools/password-generator': typeof ToolsPasswordGeneratorRoute
   '/tools/regex-tester': typeof ToolsRegexTesterRoute
 }
 export interface FileRouteTypes {
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
+    | '/tools/password-generator'
     | '/tools/regex-tester'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
+    | '/tools/password-generator'
     | '/tools/regex-tester'
   id:
     | '__root__'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
+    | '/tools/password-generator'
     | '/tools/regex-tester'
   fileRoutesById: FileRoutesById
 }
@@ -257,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsJwtDecoderRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/password-generator': {
+      id: '/tools/password-generator'
+      path: '/password-generator'
+      fullPath: '/tools/password-generator'
+      preLoaderRoute: typeof ToolsPasswordGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/regex-tester': {
       id: '/tools/regex-tester'
       path: '/regex-tester'
@@ -275,6 +294,7 @@ interface ToolsRouteChildren {
   ToolsHashGeneratorRoute: typeof ToolsHashGeneratorRoute
   ToolsJsonFormatterRoute: typeof ToolsJsonFormatterRoute
   ToolsJwtDecoderRoute: typeof ToolsJwtDecoderRoute
+  ToolsPasswordGeneratorRoute: typeof ToolsPasswordGeneratorRoute
   ToolsRegexTesterRoute: typeof ToolsRegexTesterRoute
 }
 
@@ -286,6 +306,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsHashGeneratorRoute: ToolsHashGeneratorRoute,
   ToolsJsonFormatterRoute: ToolsJsonFormatterRoute,
   ToolsJwtDecoderRoute: ToolsJwtDecoderRoute,
+  ToolsPasswordGeneratorRoute: ToolsPasswordGeneratorRoute,
   ToolsRegexTesterRoute: ToolsRegexTesterRoute,
 }
 
