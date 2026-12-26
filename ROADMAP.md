@@ -10,7 +10,7 @@ Planned improvements and deferred work for **Developer Toolbox**. Each item list
 - **Reason:** Unsigned macOS builds trigger Gatekeeper warnings ("app is damaged" or "unidentified developer", requiring users to run `xattr -cr`), and `Squirrel.Mac` auto-updates require a signed application bundle.
 - **Prerequisites:**
   - Apple Developer ID certificate for code signing.
-  - Apple notarization credentials configured in CI (`release.yml`).
+  - Apple notarization credentials configured in CI (`cd.yml`).
   - Enable macOS auto-updates once signed builds are published.
 
 ### Windows Release
@@ -18,7 +18,7 @@ Planned improvements and deferred work for **Developer Toolbox**. Each item list
 - **Scope:** `nsis` installer (deciding between a combined `x64` + `arm64` installer vs. separate architecture installers), `portable`, `msi`, and `zip` packages, followed by auto-updates.
 - **Reason:** Unsigned Windows executables trigger Microsoft Defender SmartScreen warnings for end users.
 - **Prerequisites:**
-  - Authenticode certificate or Azure Trusted Signing configured in CI (`release.yml`).
+  - Authenticode certificate or Azure Trusted Signing configured in CI (`cd.yml`).
   - Decide on combined vs. per-architecture NSIS installer packaging.
   - Enable Windows auto-updates once signed builds are published.
 
@@ -67,4 +67,4 @@ Planned improvements and deferred work for **Developer Toolbox**. Each item list
 - **Reason:** Keeps the initial release pipeline simple while the desktop feature set and CI/release automation stabilize at the repository root.
 - **Prerequisites:**
   - Complete the workspace layout migration (`pnpm-workspace.yaml`, `apps/desktop`, `packages/*`).
-  - Repoint CI and release workflow paths (`.github/workflows/ci.yml`, `.github/workflows/release.yml`), packaging configs, and scripts to `apps/desktop`.
+  - Repoint CI and release workflow paths (`.github/workflows/ci.yml`, `.github/workflows/cd.yml`), packaging configs, and scripts to `apps/desktop`.

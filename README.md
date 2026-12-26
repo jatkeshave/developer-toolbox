@@ -1,34 +1,41 @@
 # Developer Toolbox
 
 [![CI](https://github.com/jatkeshave/developer-toolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/jatkeshave/developer-toolbox/actions/workflows/ci.yml)
-[![Release](https://github.com/jatkeshave/developer-toolbox/actions/workflows/release.yml/badge.svg)](https://github.com/jatkeshave/developer-toolbox/actions/workflows/release.yml)
+[![CD](https://github.com/jatkeshave/developer-toolbox/actions/workflows/cd.yml/badge.svg)](https://github.com/jatkeshave/developer-toolbox/actions/workflows/cd.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Desktop toolbox of developer utilities (text codec, date & time converter, color converter, hash generator, regex tester, and customizable themes) built with Electron, React, and TypeScript.
 
 ## Downloads (Linux)
 
-Prebuilt Linux installers and archives are published on [GitHub Releases](https://github.com/jatkeshave/developer-toolbox/releases) for `x64` and `arm64` (`AppImage`, `deb`, `rpm`, `pacman`, `tar.gz`) as well as `snap` (`x64`), alongside `SHA256SUMS-linux.txt` checksums. Linux installations (except Snap) auto-update from GitHub Releases.
+Prebuilt Linux installers and archives are published on [GitHub Releases](https://github.com/jatkeshave/developer-toolbox/releases) for `x64` and `arm64` (`AppImage`, `deb`, `rpm`, `pacman`, `tar.gz`) as well as `snap` (`x64`), alongside `SHA256SUMS.txt` checksums and SLSA build provenance attestations. Linux installations (except Snap) auto-update from GitHub Releases.
 
 > **Note:** macOS and Windows builds are currently deferred — see the [Roadmap](#roadmap) and [ROADMAP.md](ROADMAP.md).
 
 ### AppImage
 
 ```bash
-chmod +x developer-toolbox-<version>-linux-x64.AppImage
-./developer-toolbox-<version>-linux-x64.AppImage
+chmod +x developer-toolbox-<version>-linux-x86_64.AppImage
+./developer-toolbox-<version>-linux-x86_64.AppImage
 ```
 
 ### Debian / Ubuntu (`.deb`)
 
 ```bash
-sudo apt install ./developer-toolbox-<version>-linux-x64.deb
+sudo apt install ./developer-toolbox-<version>-linux-amd64.deb
 ```
 
 ### Fedora / RHEL (`.rpm`)
 
 ```bash
-sudo dnf install ./developer-toolbox-<version>-linux-x64.rpm
+sudo dnf install ./developer-toolbox-<version>-linux-x86_64.rpm
+```
+
+### Verify Checksums & Provenance
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+gh attestation verify developer-toolbox-<version>-linux-x86_64.AppImage --owner jatkeshave
 ```
 
 ## Development
@@ -59,6 +66,9 @@ pnpm install
 | `pnpm typecheck`     | Run TypeScript checks for Node (`typecheck:node`) and Web (`typecheck:web`)                |
 | `pnpm shadcn:verify` | Verify vendored shadcn UI components (`shadcn:add` / `shadcn:refresh` to manage)           |
 | `pnpm commit`        | Create a conventional commit interactively with `czg`                                      |
+| `pnpm release:cut`   | Cut a release branch, bump version/changelog/notices, and optionally open a PR             |
+| `pnpm release:tag`   | Create and optionally push an annotated stable or prerelease `v*` tag to trigger `cd.yml`  |
+| `pnpm release:notes` | Preview generated Markdown release notes locally without publishing                        |
 | `pnpm check`         | Run `shadcn:verify`, `format:check`, `lint`, `typecheck`, `licenses:check`, and `test:run` |
 
 ## Testing
@@ -88,30 +98,28 @@ V8 coverage tracks unit and component tests (E2E tests do not contribute to V8 c
 
 ## Release Process
 
-Releases are automated with `semantic-release` via `.github/workflows/release.yml` after `.github/workflows/ci.yml` passes:
+Releases are tag-driven and handled by `.github/workflows/cd.yml`. See [docs/ci-cd.md](docs/ci-cd.md) for the full CI/CD architecture, artifact matrix, security model, rulesets, and recovery playbooks.
 
-- **`master` (stable releases):** Cuts `vX.Y.Z`, generates release notes, updates `CHANGELOG.md`, `package.json`, and `THIRD_PARTY_NOTICES.md`, commits them back as `chore(release): X.Y.Z [skip ci]`, builds the Linux artifacts, and publishes the GitHub Release.
-- **`rc`, `beta`, `alpha` (pre-releases):** Cuts `vX.Y.Z-rc.N`, `vX.Y.Z-beta.N`, or `vX.Y.Z-alpha.N`. Pre-release branches do **not** commit `CHANGELOG.md` or bump `package.json` back to the branch (preventing merge conflicts with `master`); CI injects the pre-release version at build time and writes notes only to the GitHub pre-release page.
+### Stable Release
 
-### Commit Type to Version Bump
+1. From a clean, up-to-date `master` branch, run `pnpm run release:cut --open-pr` (pass an explicit version such as `1.0.0` to override the computed bump).
+2. Wait for the `ci-gate` check to pass, then merge the PR with **Rebase & Merge**.
+3. Run `git checkout master && git pull --ff-only`.
+4. Run `pnpm run release:tag --push` to push the annotated `vX.Y.Z` tag and trigger `cd.yml`.
 
-Commits follow Conventional Commits (enforced by `commitlint` locally and in CI):
+### Prerelease
 
-| Commit type                                                 | Version bump    | Example                                  |
-| ----------------------------------------------------------- | --------------- | ---------------------------------------- |
-| `feat`                                                      | Minor (`0.X.0`) | `feat(tools): add regex tester`          |
-| `fix`                                                       | Patch (`0.0.X`) | `fix(codec): handle invalid UTF-8 input` |
-| `perf`, `revert`                                            | Patch (`0.0.X`) | `perf(hash): cache repeated digests`     |
-| `BREAKING CHANGE` / `feat!` / `fix!`                        | Major (`X.0.0`) | `feat!: redesign IPC channels`           |
-| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | None            | `docs: update README`                    |
+Tag directly from `master` without modifying tracked files:
 
-> **Note:** `semantic-release` does not apply `0.x` semver exceptions — a `BREAKING CHANGE` while on `0.y.z` bumps the version to `1.0.0`.
+```bash
+pnpm run release:tag --prerelease alpha --push   # or beta / rc
+```
 
-### Pulling After a Release & `RELEASE_TOKEN`
+### `0.x` SemVer Rules
 
-- **Syncing `master`:** Every stable release adds a `chore(release): X.Y.Z [skip ci]` commit on `master`. Run `git pull --rebase` locally before your next push.
-- **Branch protection (`RELEASE_TOKEN`):** If branch protection or a ruleset blocks the default `GITHUB_TOKEN` from pushing release commits to `master`, add a `RELEASE_TOKEN` repository secret (a fine-grained PAT with `contents: write`) or configure a ruleset bypass for GitHub Actions. The release workflow uses `RELEASE_TOKEN` when set and falls back to `GITHUB_TOKEN`.
-- **Previewing notes locally:** Run `pnpm release:notes` to preview the next version and changelog notes (`pnpm release` runs `semantic-release` in CI).
+Commits follow Conventional Commits (enforced by `commitlint` locally and in CI). While on `0.x.y`, `scripts/cut-release.mjs` applies pre-1.0 protection: `BREAKING CHANGE` / `feat!` / `fix!` bumps the **minor** version (`0.(x+1).0`) instead of `1.0.0`, `feat` bumps minor, and `fix`/`perf`/`revert` bump patch (`0.x.(y+1)`). Reaching `1.0.0` requires passing it explicitly.
+
+Preview release notes locally with `pnpm run release:notes -- --tag vX.Y.Z`.
 
 ## Licensing
 
