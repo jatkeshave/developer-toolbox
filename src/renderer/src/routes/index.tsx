@@ -4,6 +4,7 @@ import toolJsonFormatterImg from '@renderer/assets/images/tool_json_formatter.jp
 import toolBase64EncoderImg from '@renderer/assets/images/tool_base64_encoder.jpg'
 import toolRegexTesterImg from '@renderer/assets/images/tool_regex_tester.jpg'
 import toolJwtDecoderImg from '@renderer/assets/images/tool_jwt_decoder.jpg'
+import toolPasswordGeneratorImg from '@renderer/assets/images/tool_password_generator.jpg'
 import toolHashGeneratorImg from '@renderer/assets/images/tool_hash_generator.jpg'
 import toolColorConverterImg from '@renderer/assets/images/tool_color_converter.jpg'
 import toolDateTimeImg from '@renderer/assets/images/tool_date_time.jpg'
@@ -15,6 +16,7 @@ interface ToolCatalogItem {
     | '/tools/base64-encoder'
     | '/tools/regex-tester'
     | '/tools/jwt-decoder'
+    | '/tools/password-generator'
     | '/tools/hash-generator'
     | '/tools/color-converter'
     | '/tools/date-time'
@@ -53,6 +55,13 @@ const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     description: 'Inspect JSON Web Token headers, claims, and expiration timestamps offline.',
     image: toolJwtDecoderImg,
     alt: 'JWT Decoder illustration'
+  },
+  {
+    to: '/tools/password-generator',
+    title: 'Password Generator',
+    description: 'Generate CSPRNG passwords, Diceware passphrases, and analyze password strength.',
+    image: toolPasswordGeneratorImg,
+    alt: 'Password Generator illustration'
   },
   {
     to: '/tools/hash-generator',

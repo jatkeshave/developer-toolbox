@@ -129,7 +129,7 @@ export const Route = createFileRoute('/tools/date-time')({
       label: 'Date & Time',
       icon: Clock,
       category: 'data',
-      order: 7,
+      order: 8,
       description: TOOL_DESCRIPTION
     }
   },

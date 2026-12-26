@@ -99,7 +99,7 @@ export const Route = createFileRoute('/tools/hash-generator')({
       label: 'Hash Generator',
       icon: Hash,
       category: 'security',
-      order: 5,
+      order: 6,
       badge: 54,
       description: TOOL_DESCRIPTION
     }

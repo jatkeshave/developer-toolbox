@@ -87,7 +87,7 @@ export const Route = createFileRoute('/tools/color-converter')({
       label: 'Color Converter',
       icon: Palette,
       category: 'design',
-      order: 6,
+      order: 7,
       description: TOOL_DESCRIPTION
     }
   },

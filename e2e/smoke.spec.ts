@@ -1,15 +1,16 @@
 import { _electron as electron, expect, test } from '@playwright/test'
 
-const SIDE_NAV_TOOLS = [
-  'JSON Formatter',
-  'Base64 Encoder',
-  'Regex Debugger',
-  'JWT Decoder',
-  'Hash Generator',
-  'Color Converter',
-  'Date & Time',
-  'Text Codec'
-] as const
+const SIDE_NAV_TOOLS: ReadonlyArray<{ label: string; heading: string }> = [
+  { label: 'JSON Formatter', heading: 'JSON Formatter' },
+  { label: 'Base64 Encoder', heading: 'Base64 Encoder' },
+  { label: 'Regex Debugger', heading: 'Regex Debugger' },
+  { label: 'JWT Decoder', heading: 'JWT Decoder' },
+  { label: 'Password Generator', heading: 'Password Generator & Strength Analyzer' },
+  { label: 'Hash Generator', heading: 'Hash Generator' },
+  { label: 'Color Converter', heading: 'Color Converter' },
+  { label: 'Date & Time', heading: 'Date & Time' },
+  { label: 'Text Codec', heading: 'Text Codec' }
+]
 
 test('launches app and navigates every side-nav tool without console errors', async () => {
   const executablePath = process.env.E2E_EXECUTABLE
@@ -35,10 +36,10 @@ test('launches app and navigates every side-nav tool without console errors', as
     await expect(window.locator('main').getByRole('heading', { name: 'Home' })).toBeVisible()
 
     const nav = window.getByRole('complementary', { name: 'Primary navigation' })
-    for (const toolName of SIDE_NAV_TOOLS) {
-      await nav.getByRole('link', { name: new RegExp(`^${toolName}`) }).click()
+    for (const tool of SIDE_NAV_TOOLS) {
+      await nav.getByRole('link', { name: new RegExp(`^${tool.label}`) }).click()
       await expect(
-        window.locator('main').getByText(toolName, { exact: true }).first()
+        window.locator('main').getByText(tool.heading, { exact: true }).first()
       ).toBeVisible()
     }
 
