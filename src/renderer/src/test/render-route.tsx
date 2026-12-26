@@ -2,6 +2,7 @@ import { render, type RenderResult } from '@testing-library/react'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { ThemeProvider } from '@renderer/components/ThemeProvider'
 import { SettingsProvider } from '@renderer/features/settings/SettingsProvider'
+import { UpdaterProvider } from '@renderer/features/updater/UpdaterProvider'
 import { routeTree, type router as appRouter } from '@renderer/router'
 
 export interface RenderRouteResult extends RenderResult {
@@ -20,7 +21,9 @@ export function renderRoute(path = '/'): RenderRouteResult {
   const result = render(
     <ThemeProvider defaultTheme="system" storageKey="developer-toolbox-theme">
       <SettingsProvider>
-        <RouterProvider router={router} />
+        <UpdaterProvider>
+          <RouterProvider router={router} />
+        </UpdaterProvider>
       </SettingsProvider>
     </ThemeProvider>
   )

@@ -3,6 +3,9 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { SideNav } from '@renderer/components/SideNav'
 import { AboutPopup } from '@renderer/popups/AboutPopup'
 import { useSettings } from '@renderer/features/settings/settings-context'
+import { useUpdater } from '@renderer/features/updater/updater-context'
+import { UpdateMenubarPill } from '@renderer/features/updater/UpdateMenubarPill'
+import { UpdateToast } from '@renderer/features/updater/UpdateToast'
 import { appClient } from '@renderer/features/app/app.api'
 
 import {
@@ -21,6 +24,18 @@ function AppMenuBar({ className }: { className?: string }): React.JSX.Element {
   const [aboutDialogOpen, setAboutDialogOpen] = useState<boolean>(false)
   const navigate = useNavigate()
   const { colorScheme, toggleColorSchemeMode } = useSettings()
+  const { pendingVersionBadge, snapshot, checkForUpdates } = useUpdater()
+
+  const handleCheckForUpdates = (): void => {
+    void navigate({ to: '/settings', search: { tab: 'updates' } })
+    if (
+      snapshot.status === 'idle' ||
+      snapshot.status === 'up-to-date' ||
+      snapshot.status === 'error'
+    ) {
+      void checkForUpdates()
+    }
+  }
 
   return (
     <>
@@ -58,6 +73,27 @@ function AppMenuBar({ className }: { className?: string }): React.JSX.Element {
             </MenubarGroup>
             <MenubarSeparator />
             <MenubarGroup>
+              <MenubarItem onClick={handleCheckForUpdates}>
+                <span>Check for Updates…</span>
+                {pendingVersionBadge ? (
+                  <span className="ml-auto rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                    {pendingVersionBadge}
+                  </span>
+                ) : null}
+              </MenubarItem>
+              <MenubarItem
+                onClick={() =>
+                  void navigate({
+                    to: '/settings',
+                    search: { tab: 'updates', section: 'release-notes' }
+                  })
+                }
+              >
+                Release Notes
+              </MenubarItem>
+            </MenubarGroup>
+            <MenubarSeparator />
+            <MenubarGroup>
               <MenubarItem>License</MenubarItem>
             </MenubarGroup>
             {import.meta.env.DEV ? (
@@ -70,6 +106,7 @@ function AppMenuBar({ className }: { className?: string }): React.JSX.Element {
             ) : null}
           </MenubarContent>
         </MenubarMenu>
+        <UpdateMenubarPill />
       </Menubar>
       <AboutPopup open={aboutDialogOpen} onOpenChange={setAboutDialogOpen} />
     </>
@@ -100,6 +137,7 @@ export function AppLayout(): React.JSX.Element {
           </main>
         </ScrollArea>
       </div>
+      <UpdateToast />
     </div>
   )
 }

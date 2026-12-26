@@ -36,4 +36,22 @@ describe('Settings screen', () => {
 
     expect(screen.getByText(/Palette Preview — Dracula/i)).toBeInTheDocument()
   })
+
+  it('navigates to ?tab=updates when clicking the Software Updates tab', async () => {
+    const user = userEvent.setup()
+    const { router } = renderRoute('/settings')
+
+    expect(await screen.findByRole('tab', { name: 'General' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    const updatesTab = screen.getByRole('tab', { name: /Software Updates/i })
+    await user.click(updatesTab)
+
+    expect(updatesTab).toHaveAttribute('aria-selected', 'true')
+    expect(router.state.location.pathname).toBe('/settings')
+    expect(router.state.location.search).toEqual({ tab: 'updates' })
+    expect(await screen.findByRole('heading', { name: 'Software Updates' })).toBeInTheDocument()
+  })
 })
