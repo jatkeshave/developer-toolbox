@@ -1,7 +1,7 @@
 {
   "name": "developer-toolbox",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Desktop toolbox of developer utilities (codec, color, hash, regex, ...)",
   "license": "Apache-2.0",
   "main": "./out/main/index.js",
