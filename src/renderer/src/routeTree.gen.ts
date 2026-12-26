@@ -16,6 +16,7 @@ import { Route as UiKitRouteImport } from './routes/ui-kit'
 import { Route as ToolsBase64EncoderRouteImport } from './routes/tools/base64-encoder'
 import { Route as ToolsCodecRouteImport } from './routes/tools/codec'
 import { Route as ToolsColorConverterRouteImport } from './routes/tools/color-converter'
+import { Route as ToolsDateTimeRouteImport } from './routes/tools/date-time'
 import { Route as ToolsHashGeneratorRouteImport } from './routes/tools/hash-generator'
 import { Route as ToolsJsonFormatterRouteImport } from './routes/tools/json-formatter'
 import { Route as ToolsJwtDecoderRouteImport } from './routes/tools/jwt-decoder'
@@ -56,6 +57,11 @@ const ToolsColorConverterRoute = ToolsColorConverterRouteImport.update({
   path: '/color-converter',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsDateTimeRoute = ToolsDateTimeRouteImport.update({
+  id: '/date-time',
+  path: '/date-time',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsHashGeneratorRoute = ToolsHashGeneratorRouteImport.update({
   id: '/hash-generator',
   path: '/hash-generator',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
   '/tools/codec': typeof ToolsCodecRoute
   '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/date-time': typeof ToolsDateTimeRoute
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
   '/tools/codec': typeof ToolsCodecRoute
   '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/date-time': typeof ToolsDateTimeRoute
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/tools/base64-encoder': typeof ToolsBase64EncoderRoute
   '/tools/codec': typeof ToolsCodecRoute
   '/tools/color-converter': typeof ToolsColorConverterRoute
+  '/tools/date-time': typeof ToolsDateTimeRoute
   '/tools/hash-generator': typeof ToolsHashGeneratorRoute
   '/tools/json-formatter': typeof ToolsJsonFormatterRoute
   '/tools/jwt-decoder': typeof ToolsJwtDecoderRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/tools/base64-encoder'
     | '/tools/codec'
     | '/tools/color-converter'
+    | '/tools/date-time'
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/tools/base64-encoder'
     | '/tools/codec'
     | '/tools/color-converter'
+    | '/tools/date-time'
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/tools/base64-encoder'
     | '/tools/codec'
     | '/tools/color-converter'
+    | '/tools/date-time'
     | '/tools/hash-generator'
     | '/tools/json-formatter'
     | '/tools/jwt-decoder'
@@ -217,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsColorConverterRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/date-time': {
+      id: '/tools/date-time'
+      path: '/date-time'
+      fullPath: '/tools/date-time'
+      preLoaderRoute: typeof ToolsDateTimeRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/hash-generator': {
       id: '/tools/hash-generator'
       path: '/hash-generator'
@@ -252,6 +271,7 @@ interface ToolsRouteChildren {
   ToolsBase64EncoderRoute: typeof ToolsBase64EncoderRoute
   ToolsCodecRoute: typeof ToolsCodecRoute
   ToolsColorConverterRoute: typeof ToolsColorConverterRoute
+  ToolsDateTimeRoute: typeof ToolsDateTimeRoute
   ToolsHashGeneratorRoute: typeof ToolsHashGeneratorRoute
   ToolsJsonFormatterRoute: typeof ToolsJsonFormatterRoute
   ToolsJwtDecoderRoute: typeof ToolsJwtDecoderRoute
@@ -262,6 +282,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsBase64EncoderRoute: ToolsBase64EncoderRoute,
   ToolsCodecRoute: ToolsCodecRoute,
   ToolsColorConverterRoute: ToolsColorConverterRoute,
+  ToolsDateTimeRoute: ToolsDateTimeRoute,
   ToolsHashGeneratorRoute: ToolsHashGeneratorRoute,
   ToolsJsonFormatterRoute: ToolsJsonFormatterRoute,
   ToolsJwtDecoderRoute: ToolsJwtDecoderRoute,

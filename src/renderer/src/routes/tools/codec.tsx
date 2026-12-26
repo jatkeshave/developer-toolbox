@@ -43,7 +43,7 @@ export const Route = createFileRoute('/tools/codec')({
       label: 'Text Codec',
       icon: Binary,
       category: 'data',
-      order: 7,
+      order: 8,
       badge: 29,
       description: 'Encode and decode text across 29 methods'
     }

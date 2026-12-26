@@ -14,7 +14,7 @@ describe('Home screen', () => {
     expect(
       within(main).getByText('All local developer utilities in one workspace.')
     ).toBeInTheDocument()
-    expect(within(main).getByText('7 Tools Ready')).toBeInTheDocument()
+    expect(within(main).getByText('8 Tools Ready')).toBeInTheDocument()
 
     expect(within(main).getByRole('heading', { name: 'JSON Formatter' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Base64 Encoder' })).toBeInTheDocument()
@@ -22,6 +22,7 @@ describe('Home screen', () => {
     expect(within(main).getByRole('heading', { name: 'JWT Decoder' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Hash Generator' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Color Converter' })).toBeInTheDocument()
+    expect(within(main).getByRole('heading', { name: 'Date & Time' })).toBeInTheDocument()
     expect(within(main).getByRole('heading', { name: 'Text Codec' })).toBeInTheDocument()
 
     await user.click(within(main).getByRole('link', { name: /Text Codec/i }))
