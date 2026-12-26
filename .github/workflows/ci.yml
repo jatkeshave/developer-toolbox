@@ -2,43 +2,80 @@ name: CI
 
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [master]
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  HUSKY: 0
+permissions: {}
 
-permissions:
-  contents: read
-  pull-requests: write
+env:
+  HUSKY: '0'
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      code_relevant: ${{ steps.filter.outputs.code_relevant }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          persist-credentials: false
 
-      - uses: actions/cache@v4
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != 'pull_request' ]; then
+            echo 'code_relevant=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$BASE_SHA" ] || [ -z "$HEAD_SHA" ]; then
+            echo 'code_relevant=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! changed_files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA"); then
+            echo 'code_relevant=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$changed_files" ]; then
+            echo 'code_relevant=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          docs_only_re='^(docs/|README\.md$|ROADMAP\.md$|CHANGELOG\.md$|LICENSE$|DESIGN\.md$)'
+          if grep -qvE "$docs_only_re" <<< "$changed_files"; then
+            echo 'code_relevant=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'code_relevant=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      has_coverage: ${{ steps.summary.outputs.has_coverage }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: |
-            ~/.cache/electron
-            ~/.cache/electron-builder
-          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-electron-
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-workspace
+        with:
+          install-electron: 'false'
 
       - run: pnpm run shadcn:verify
 
@@ -52,70 +89,153 @@ jobs:
 
       - run: pnpm run test:coverage
 
-      - uses: actions/upload-artifact@v4
+      - name: Generate coverage summary
+        id: summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node scripts/coverage-summary.mjs --input coverage/coverage-summary.json --out coverage/summary.md
+            echo 'has_coverage=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'has_coverage=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: coverage
           path: coverage/
+          retention-days: 7
 
-      - name: Report coverage on PR
-        if: github.event_name == 'pull_request'
-        uses: davelosert/vitest-coverage-report-action@v2
+  coverage-report:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.has_coverage == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !env.ACT }}
+        with:
+          name: coverage
+          path: coverage
+
+      - name: Upsert coverage PR comment
+        if: ${{ !env.ACT }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f coverage/summary.md ]; then
+            echo 'No coverage/summary.md found; skipping PR comment.'
+            exit 0
+          fi
+          marker='<!-- developer-toolbox-coverage -->'
+          body_file=$(mktemp)
+          trap 'rm -f "$body_file"' EXIT
+          if grep -qF "$marker" coverage/summary.md; then
+            cp coverage/summary.md "$body_file"
+          else
+            {
+              printf '%s\n\n' "$marker"
+              cat coverage/summary.md
+            } > "$body_file"
+          fi
+          existing_id=$(
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
+              | jq -rs --arg marker "$marker" '[.[][] | select((.body // "") | contains($marker)) | .id] | first // empty'
+          )
+          payload=$(jq -n --rawfile body "$body_file" '{ body: $body }')
+          if [ -n "$existing_id" ]; then
+            printf '%s' "$payload" | gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${existing_id}" --input - >/dev/null
+          else
+            printf '%s' "$payload" | gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --input - >/dev/null
+          fi
 
   e2e:
-    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code_relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          persist-credentials: false
 
-      - uses: actions/cache@v4
+      - uses: ./.github/actions/setup-workspace
         with:
-          path: |
-            ~/.cache/electron
-            ~/.cache/electron-builder
-          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-electron-
-
-      - run: pnpm install --frozen-lockfile
+          install-electron: 'true'
 
       - name: Allow Chromium sandbox on Ubuntu 24.04
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        run: |
+          if [ -z "${ACT:-}" ] && [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
 
       - name: Run E2E tests
         run: xvfb-run --auto-servernum pnpm test:e2e
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: test-results
           path: test-results/
+          retention-days: 7
 
   commitlint:
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-workspace
         with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          install-electron: 'false'
 
-      - run: pnpm install --frozen-lockfile
+      - name: Lint commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
 
-      - run: |
-          pnpm exec commitlint \
-            --from "${{ github.event.pull_request.base.sha }}" \
-            --to "${{ github.event.pull_request.head.sha }}" \
-            --verbose
+  ci-gate:
+    if: always()
+    needs: [check, e2e, commitlint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Verify required checks
+        env:
+          CHECK_RESULT: ${{ needs.check.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          COMMITLINT_RESULT: ${{ needs.commitlint.result }}
+        run: |
+          set -euo pipefail
+          echo "check=${CHECK_RESULT}"
+          echo "e2e=${E2E_RESULT}"
+          echo "commitlint=${COMMITLINT_RESULT}"
+          if [ "$CHECK_RESULT" != 'success' ]; then
+            echo "check job did not succeed: ${CHECK_RESULT}" >&2
+            exit 1
+          fi
+          if [ "$E2E_RESULT" != 'success' ] && [ "$E2E_RESULT" != 'skipped' ]; then
+            echo "e2e job failed or was cancelled: ${E2E_RESULT}" >&2
+            exit 1
+          fi
+          if [ "$COMMITLINT_RESULT" != 'success' ] && [ "$COMMITLINT_RESULT" != 'skipped' ]; then
+            echo "commitlint job failed or was cancelled: ${COMMITLINT_RESULT}" >&2
+            exit 1
+          fi
