@@ -1,0 +1,103 @@
+name: Setup workspace
+description: Install Node.js, pnpm, dependencies, and optional Electron/electron-builder caches
+
+inputs:
+  install-electron:
+    description: 'Whether to restore Electron caches and run lifecycle scripts'
+    required: false
+    default: 'false'
+  cache-electron-builder:
+    description: 'Whether to cache ~/.cache/electron-builder (requires install-electron: true)'
+    required: false
+    default: 'false'
+  strict-cache:
+    description: 'Omit restore-keys so caches match exact keys only'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'pnpm'
+
+    - name: Resolve Electron version
+      id: versions
+      if: inputs.install-electron == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        electron_version=$(node -e '
+          const fs = require("node:fs");
+          const lock = fs.readFileSync("pnpm-lock.yaml", "utf8");
+          const docs = lock.split(/^---\s*$/m);
+          let version;
+          for (const doc of docs) {
+            const packagesIdx = doc.indexOf("\npackages:\n");
+            const scoped = packagesIdx >= 0 ? doc.slice(0, packagesIdx) : doc;
+            const match = scoped.match(/\n      electron:\n\s+specifier:[^\n]+\n\s+version:\s*([^(\s]+)/);
+            if (match) {
+              version = match[1];
+              break;
+            }
+          }
+          if (!version) {
+            console.error("Could not resolve electron version from pnpm-lock.yaml");
+            process.exit(1);
+          }
+          console.log(version);
+        ')
+        echo "electron=${electron_version}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Electron binary
+      if: inputs.install-electron == 'true' && inputs.strict-cache != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/electron
+        key: ${{ runner.os }}-${{ runner.arch }}-electron-${{ steps.versions.outputs.electron }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-electron-
+
+    - name: Cache Electron binary (strict)
+      if: inputs.install-electron == 'true' && inputs.strict-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/electron
+        key: ${{ runner.os }}-${{ runner.arch }}-electron-${{ steps.versions.outputs.electron }}
+
+    - name: Cache electron-builder binaries
+      if: inputs.install-electron == 'true' && inputs.cache-electron-builder == 'true' && inputs.strict-cache != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/electron-builder
+        key: ${{ runner.os }}-${{ runner.arch }}-electron-builder-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-electron-builder-
+
+    - name: Cache electron-builder binaries (strict)
+      if: inputs.install-electron == 'true' && inputs.cache-electron-builder == 'true' && inputs.strict-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/electron-builder
+        key: ${{ runner.os }}-${{ runner.arch }}-electron-builder-${{ hashFiles('pnpm-lock.yaml') }}
+
+    - name: Install dependencies (with Electron)
+      if: inputs.install-electron == 'true'
+      shell: bash
+      env:
+        npm_config_electron_mirror: ''
+        npm_config_electron_builder_binaries_mirror: ''
+        ELECTRON_MIRROR: ''
+        ELECTRON_BUILDER_BINARIES_MIRROR: ''
+      run: pnpm install --frozen-lockfile
+
+    - name: Install dependencies (without Electron)
+      if: inputs.install-electron != 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts
