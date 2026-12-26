@@ -6,6 +6,7 @@ import toolRegexTesterImg from '@renderer/assets/images/tool_regex_tester.jpg'
 import toolJwtDecoderImg from '@renderer/assets/images/tool_jwt_decoder.jpg'
 import toolHashGeneratorImg from '@renderer/assets/images/tool_hash_generator.jpg'
 import toolColorConverterImg from '@renderer/assets/images/tool_color_converter.jpg'
+import toolDateTimeImg from '@renderer/assets/images/tool_date_time.jpg'
 import toolTextCodecImg from '@renderer/assets/images/tool_text_codec.jpg'
 
 interface ToolCatalogItem {
@@ -16,6 +17,7 @@ interface ToolCatalogItem {
     | '/tools/jwt-decoder'
     | '/tools/hash-generator'
     | '/tools/color-converter'
+    | '/tools/date-time'
     | '/tools/codec'
   title: string
   description: string
@@ -68,6 +70,14 @@ const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     alt: 'Color Converter illustration'
   },
   {
+    to: '/tools/date-time',
+    title: 'Date & Time',
+    description:
+      'Convert timestamps across 22 standard, epoch, and system formats, calculate durations, and compare global timezones.',
+    image: toolDateTimeImg,
+    alt: 'Date & Time illustration'
+  },
+  {
     to: '/tools/codec',
     title: 'Text Codec',
     description:
@@ -100,7 +110,7 @@ function HomeRoute(): React.JSX.Element {
           </p>
         </div>
         <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground">
-          7 Tools Ready
+          {TOOL_CATALOG.length} Tools Ready
         </span>
       </div>
 

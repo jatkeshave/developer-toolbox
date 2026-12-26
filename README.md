@@ -4,7 +4,7 @@
 [![Release](https://github.com/jatkeshave/developer-toolbox/actions/workflows/release.yml/badge.svg)](https://github.com/jatkeshave/developer-toolbox/actions/workflows/release.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Desktop toolbox of developer utilities (text codec, color converter, hash generator, regex tester, and customizable themes) built with Electron, React, and TypeScript.
+Desktop toolbox of developer utilities (text codec, date & time converter, color converter, hash generator, regex tester, and customizable themes) built with Electron, React, and TypeScript.
 
 ## Downloads (Linux)
 

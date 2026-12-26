@@ -7,6 +7,7 @@ const SIDE_NAV_TOOLS = [
   'JWT Decoder',
   'Hash Generator',
   'Color Converter',
+  'Date & Time',
   'Text Codec'
 ] as const
 
