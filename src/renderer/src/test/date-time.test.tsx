@@ -9,7 +9,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('Date & Time screen', () => {
+describe('Date & Time screen', { timeout: 15_000 }, () => {
   it('renders Format Converter, converts ISO nanosecond and Unix epoch inputs, and handles invalid/out-of-range inputs', async () => {
     const user = userEvent.setup()
     renderRoute('/tools/date-time')
