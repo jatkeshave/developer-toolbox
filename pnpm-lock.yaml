@@ -177,10 +177,10 @@ importers:
     dependencies:
       '@electron-toolkit/preload':
         specifier: ^3.0.2
-        version: 3.0.2(electron@44.11.5(supports-color@7.2.0))
+        version: 3.0.2(electron@45.8.2(supports-color@7.2.0))
       '@electron-toolkit/utils':
         specifier: ^4.0.0
-        version: 4.0.0(electron@44.11.5(supports-color@7.2.0))
+        version: 4.0.0(electron@45.8.2(supports-color@7.2.0))
       electron-updater:
         specifier: ^6.8.9
         version: 6.8.11(supports-color@7.2.0)
@@ -288,8 +288,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       electron:
-        specifier: ^44.7.2
-        version: 44.11.5(supports-color@7.2.0)
+        specifier: ^45.8.2
+        version: 45.8.2(supports-color@7.2.0)
       electron-builder:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@7.2.0)
@@ -2445,8 +2445,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@44.11.5:
-    resolution: {integrity: sha512-FgtBBAgWRyT/k2LbXDvlnHQRtc35sfp4UaWjYvktsh2HWWYSnfA/DnYGEOxQUZXpcp4EELj37x5zSSrh585nwg==}
+  electron@45.8.2:
+    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -5305,17 +5305,17 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@electron-toolkit/preload@3.0.2(electron@44.11.5(supports-color@7.2.0))':
+  '@electron-toolkit/preload@3.0.2(electron@45.8.2(supports-color@7.2.0))':
     dependencies:
-      electron: 44.11.5(supports-color@7.2.0)
+      electron: 45.8.2(supports-color@7.2.0)
 
   '@electron-toolkit/tsconfig@2.0.0(@types/node@24.19.2)':
     dependencies:
       '@types/node': 24.19.2
 
-  '@electron-toolkit/utils@4.0.0(electron@44.11.5(supports-color@7.2.0))':
+  '@electron-toolkit/utils@4.0.0(electron@45.8.2(supports-color@7.2.0))':
     dependencies:
-      electron: 44.11.5(supports-color@7.2.0)
+      electron: 45.8.2(supports-color@7.2.0)
 
   '@electron/asar@3.4.1':
     dependencies:
@@ -7173,7 +7173,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@44.11.5(supports-color@7.2.0):
+  electron@45.8.2(supports-color@7.2.0):
     dependencies:
       '@electron-internal/extract-zip': 1.0.8
       '@electron/get': 5.1.0(supports-color@7.2.0)
