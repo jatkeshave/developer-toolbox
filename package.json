@@ -96,7 +96,7 @@
     "cn": "^0.5.2",
     "czg": "^1.14.0",
     "date-fns": "^4.4.0",
-    "electron": "^44.7.2",
+    "electron": "^45.8.2",
     "electron-builder": "^26.15.3",
     "electron-vite": "^6.0.0",
     "embla-carousel-react": "^8.6.0",
